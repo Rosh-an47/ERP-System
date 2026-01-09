@@ -1,0 +1,155 @@
+Test Plan: University ERP System
+
+Strategy: Manual functional testing of key modules.
+Scope: Authentication, Student, Instructor, Administrator, and Maintenance Modules.
+
+
+1. Authentication and Security Protocols
+
+Objective: Verify secure access and account protection.
+
+=> Valid Credentials Authentication
+  Steps: Enter valid username and password.
+  Expected: User is logged in and redirected to the correct dashboard.
+
+=> Invalid Credentials Handling
+  Steps: Enter incorrect password.
+  Expected: Access denied with "Incorrect username or password" message.
+
+=> Account Lockout Enforcement
+  Steps: Enter incorrect password 5 times in a row.
+  Expected: Account is locked, and user is directed to contact Administrator.
+
+=> Locked Account Access Attempt
+  Steps: Try to log in with a locked account using the correct password.
+  Expected: Access denied with "Account is locked" message.
+
+=> SQL Injection Vulnerability Check
+  Steps: Try to log in with a SQL injection string (e.g., ' OR '1'='1).
+  Expected: Login fails gracefully without exposing database errors.
+
+
+2. Administrator Module Validation
+
+Objective: Validate user management and course scheduling.
+
+=> User Creation (Insufficient Password Strength)
+  Steps: Create a user with a short password (e.g., "123").
+  Expected: System rejects operation with "Password must be at least 6 characters".
+
+=> Course Creation (Invalid Code Format)
+  Steps: Enter a course code with invalid format (e.g., "java101").
+  Expected: System rejects input, requiring 3 uppercase letters + 3 digits.
+
+=> Section Scheduling (Logical Date Error)
+  Steps: Set Drop Deadline before Registration Deadline.
+  Expected: Update prevented with "Drop deadline must be after registration deadline".
+
+=> Maintenance Mode Activation
+  Steps: Enable Maintenance Mode.
+  Expected: Maintenance banner appears, and database flag is updated.
+
+=> Section Deletion (Active Enrollments)
+  Steps: Try to delete a section with enrolled students.
+  Expected: Deletion prevented with "Cannot delete section with active enrollments".
+
+=> Database Backup
+  Steps: Execute "Backup Database".
+  Expected: SQL dump file is created in the specified directory.
+
+=> Database Restore
+  Steps: Execute "Restore Database" with a valid backup file.
+  Expected: Database state is restored from the file.
+
+
+3. Student Module Validation
+
+Objective: Confirm registration, deadlines, and grade retrieval.
+
+=> Course Registration (Successful)
+  Steps: Register for a valid course section.
+  Expected: Success message displayed; section added to "My Registrations".
+
+=> Course Registration (Duplicate Attempt)
+  Steps: Try to register for a section already enrolled in.
+  Expected: Request rejected with "You are already Enrolled in this Section".
+
+=> Course Registration (Capacity Exceeded)
+  Steps: Try to register for a full section.
+  Expected: Registration denied with "Section is full".
+
+=> Registration (Maintenance Mode)
+  Steps: Try to register while Maintenance Mode is active.
+  Expected: Request denied with "Cannot register during Maintenance Mode".
+
+=> Transcript Generation
+  Steps: Click "Download Transcript".
+  Expected: CSV file with transcript is generated.
+
+=> Timetable Generation
+  Steps: Click "View Timetable".
+  Expected: Weekly schedule of enrolled courses is displayed.
+
+
+4. Instructor Module Validation
+
+Objective: Assess grading and data visibility.
+
+=> Section Visibility Authorization
+  Steps: Log in as Instructor and check dashboard.
+  Expected: Only assigned sections are visible.
+
+=> Component Creation (Invalid Weight)
+  Steps: Add a component with weight > 100%.
+  Expected: Input rejected with "Weight must be between 0 and 100".
+
+=> Grade Entry (Score Exceeds Maximum)
+  Steps: Enter a score higher than the full marks.
+  Expected: Entry prevented with "Score cannot exceed full marks".
+
+=> Grade Entry (Negative Value)
+  Steps: Enter a negative score.
+  Expected: Input rejected with "Score cannot be negative".
+
+=> Statistical Analysis Generation
+  Steps: Click "View Stats".
+  Expected: Correct Grade Distribution (A, B, C counts) is displayed.
+
+=> Grade Import (CSV)
+  Steps: Import a valid CSV file with grades.
+  Expected: Student grades are updated in the database.
+
+
+5. System Integrity and Supplementary Feature Validation
+
+Objective: Verify system stability and security features.
+
+=> Password Hashing Verification
+  Steps: Check users_auth table in database.
+  Expected: password_hash column contains BCrypt strings, not plaintext.
+
+=> Account Unlock Procedure
+  Steps: Administrator unlocks a locked user.
+  Expected: User status becomes 'ACTIVE' and failed_attempts resets to 0.
+
+=> Database Backup Execution
+  Steps: Execute "Backup" command.
+  Expected: users_backup.csv and courses_backup.csv are generated.
+
+
+6. Compilation and Run 
+
+javac -cp "lib/mysql-connector-j-9.5.0.jar;lib/jbcrypt-0.4.jar" -d bin src/edu/univ/erp/domain/*.java src/edu/univ/erp/data/*.java src/edu/univ/erp/dao/*.java src/edu/univ/erp/auth/*.java src/edu/univ/erp/access/*.java src/edu/univ/erp/service/*.java src/edu/univ/erp/util/*.java src/edu/univ/erp/ui/*.java src/edu/univ/erp/Main.java 
+Run 
+java -cp "bin;lib/mysql-connector-j-9.5.0.jar;lib/jbcrypt-0.4.jar" edu.univ.erp.Main
+
+Test Summary
+
+All major functional tests for Authentication, Administrator, Student, Instructor, and System Integrity modules passed.
+System behaved correctly for valid and invalid inputs, and all edge-case error messages were shown properly.
+Wrong password attempts correctly display an “Incorrect username or password” dialog.
+Registration, grading, backup/restore, transcript generation, and all dashboard restrictions worked as expected.
+
+Known Issue:
+Deleting a user is not fully synchronized. The user is removed from the main users table, but some references or cached lists still show the deleted user. This causes partial deletion and inconsistent state. Same with other deletions rest are fine.
+And what if admin enters password wrong for 5 times?
